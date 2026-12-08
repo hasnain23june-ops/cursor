@@ -42,8 +42,24 @@ def test_nmap_xml_parser_reads_hosts_ports_and_scripts():
 def test_parser_rejects_broken_xml():
     with pytest.raises(ValueError):
         parse_nmap_xml("<nope>")
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="forbidden"):
         parse_nmap_xml("<!DOCTYPE foo [<!ENTITY xxe SYSTEM 'file:///etc/passwd'>]><nmaprun></nmaprun>")
+    with pytest.raises(ValueError, match="forbidden"):
+        parse_nmap_xml("<!DOCTYPE foo><nmaprun></nmaprun>")
+
+
+def test_parser_accepts_the_doctype_nmap_prints():
+    body = FIXTURE.read_text(encoding="utf-8")
+    payload = body.replace(
+        '<?xml version="1.0"?>',
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        "<!DOCTYPE nmaprun>\n"
+        '<?xml-stylesheet href="file:///usr/share/nmap/nmap.xsl" type="text/xsl"?>',
+        1,
+    )
+    hosts, _findings, summary = parse_nmap_xml(payload)
+    assert any(host["address"] == "10.10.10.5" for host in hosts)
+    assert "1 host(s) up" in summary
 
 
 def test_demo_scan_xml_round_trips_through_the_parser():

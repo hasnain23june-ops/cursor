@@ -95,14 +95,23 @@ def cpe_for(product: str, version: str) -> str:
     return f"cpe:2.3:a:{vendor}:{name}:{token}:*:*:*:*:*:*:*"
 
 
+_NMAP_DOCTYPE = re.compile(r"<!doctype\s+nmaprun\s*>", re.IGNORECASE)
+
+
 def parse_nmap_xml(xml_text: str):
     if not xml_text or "<nmaprun" not in xml_text:
         raise ValueError("Nmap did not return XML.")
     lowered = xml_text.lower()
-    if "<!doctype" in lowered or "<!entity" in lowered:
+    # Nmap always prints a bare <!DOCTYPE nmaprun>. Reject anything that can
+    # declare entities. ElementTree is then given the document without that line.
+    if any(token in lowered for token in ("<!entity", "<!element", "<!attlist", "<!notation")):
         raise ValueError("Nmap XML contains a forbidden document type.")
+    for declaration in re.findall(r"<!doctype\b[^>]*>", xml_text, flags=re.IGNORECASE):
+        if _NMAP_DOCTYPE.fullmatch(declaration) is None:
+            raise ValueError("Nmap XML contains a forbidden document type.")
+    cleaned = _NMAP_DOCTYPE.sub("", xml_text, count=1)
     try:
-        root = ET.fromstring(xml_text)
+        root = ET.fromstring(cleaned)
     except ET.ParseError as exc:
         raise ValueError("Nmap XML could not be parsed.") from exc
     if root.tag != "nmaprun":
