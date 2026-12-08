@@ -53,7 +53,7 @@ Open http://localhost:8080 and sign in with the username and password from `.env
 
 ## Run locally
 
-Python 3.12 and Node 22 are enough for the console. Scanner tools are detected on `PATH` when you choose **Run live**.
+Python 3.12 or Kali's Python 3.14, plus Node 22, is enough for the console. Scanner tools are detected on `PATH` when you choose **Run live**.
 
 ```bash
 cp .env.example .env
