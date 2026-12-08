@@ -1,0 +1,28 @@
+services:
+  console:
+    build: .
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    environment:
+      STATIC_DIR: /app/static
+      DATA_DIR: /app/data
+      DATABASE_URL: sqlite:////app/data/netsec.db
+    volumes:
+      - console-data:/app/data
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/api/health')",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+volumes:
+  console-data:

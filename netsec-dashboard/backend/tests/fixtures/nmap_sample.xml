@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<nmaprun scanner="nmap" args="nmap -sT -sV --script default and safe -oX - 10.10.10.5" start="1700000000" version="7.94">
+  <host>
+    <status state="up" reason="conn-refused"/>
+    <address addr="10.10.10.5" addrtype="ipv4"/>
+    <hostnames>
+      <hostname name="lab-web.internal" type="PTR"/>
+    </hostnames>
+    <ports>
+      <port protocol="tcp" portid="22">
+        <state state="open" reason="syn-ack"/>
+        <service name="ssh" product="OpenSSH" version="8.9p1" extrainfo="Ubuntu"/>
+      </port>
+      <port protocol="tcp" portid="80">
+        <state state="open" reason="syn-ack"/>
+        <service name="http" product="nginx" version="1.18.0"/>
+        <script id="http-title" output="Lab portal"/>
+      </port>
+      <port protocol="tcp" portid="443">
+        <state state="filtered" reason="no-response"/>
+        <service name="https"/>
+      </port>
+      <port protocol="tcp" portid="23">
+        <state state="closed" reason="conn-refused"/>
+        <service name="telnet"/>
+      </port>
+    </ports>
+  </host>
+  <host>
+    <status state="down" reason="no-response"/>
+    <address addr="10.10.10.9" addrtype="ipv4"/>
+  </host>
+</nmaprun>
